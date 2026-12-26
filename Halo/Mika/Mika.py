@@ -24,12 +24,12 @@ from . import Type;
 
 
 # TSNA does not support Bytes as of v7a5, so we have these intermediate functions instead
-def __Read(P: str) -> bytes:
+def __read(P: str) -> bytes:
 	with open(P, "r+b") as F: return F.read();
 
 
 
-def __Write(P: str, D: bytes) -> None:
+def __write(P: str, D: bytes) -> None:
 	File.Path.require(P);
 	with open(P, "w+b") as F: F.write(D);
 
@@ -37,23 +37,23 @@ def __Write(P: str, D: bytes) -> None:
 
 
 
-def __Archiver(BASE: str, P: str = ".", MikaArchive: dict[str, bytes] | None = None) -> dict[str, bytes]:
+def __archiver(BASE: str, P: str = ".", MikaArchive: dict[str, bytes] | None = None) -> dict[str, bytes]:
 	if (not MikaArchive): MikaArchive = {};
 	T: File.Folder_Contents = File.ls(BASE + "/");
 
-	for f in T[1]: MikaArchive[f"{P}/{f}"] = __Read(f"{BASE}/{f}");
-	for f in T[0]: MikaArchive = MikaArchive | __Archiver(f"{BASE}/{f}", f"{P}/{f}");
+	for f in T[1]: MikaArchive[f"{P}/{f}"] = __read(f"{BASE}/{f}");
+	for f in T[0]: MikaArchive = MikaArchive | __archiver(f"{BASE}/{f}", f"{P}/{f}");
 
 	return MikaArchive;
 
 
 
-def __ArchiverLS(BASE: str, P: str = ".", MikaArchive: int | None = None) -> int:
+def __archiverLS(BASE: str, P: str = ".", MikaArchive: int | None = None) -> int:
 	if (not MikaArchive): MikaArchive = 0;
 	T: File.Folder_Contents = File.ls(BASE + "/");
 
 	MikaArchive += len(T[1]);
-	for f in T[0]: MikaArchive += __ArchiverLS(f"{BASE}/{f}", f"{P}/{f}");
+	for f in T[0]: MikaArchive += __archiverLS(f"{BASE}/{f}", f"{P}/{f}");
 
 	return MikaArchive;
 
@@ -100,15 +100,15 @@ class Roll:
 
 
 		Log.stateless(f"{LogPrefix} Adding Cutlery...");
-		scripts: dict[str, bytes] = __Archiver(f"{PATH}/.adellian/{mr_header['Options'][0]['Scripts']['Data']}/");
+		scripts: dict[str, bytes] = __archiver(f"{PATH}/.adellian/{mr_header['Options'][0]['Scripts']['Data']}/");
 		Log.ok(f"{len(scripts.keys())} files");
 
 
 
 		Log.stateless(f"{LogPrefix} Cooking Roll...");
 		archive: dict[str, bytes] = {};
-		for f in mr_header["Data"][0]: archive = archive | __Archiver(f"{PATH}/{f}", f"./{f}"); # Folders
-		for f in mr_header["Data"][1]: archive[f"./{f}"] = __Read(f"{PATH}/{f}"); # Files
+		for f in mr_header["Data"][0]: archive = archive | __archiver(f"{PATH}/{f}", f"./{f}"); # Folders
+		for f in mr_header["Data"][1]: archive[f"./{f}"] = __read(f"{PATH}/{f}"); # Files
 		Log.ok(f"{len(archive.keys())} files");
 		del PATH;
 
@@ -175,13 +175,13 @@ class Roll:
 
 		archive: int = 0;
 		Log.stateless(f"{LogPrefix} Adding Cutlery...");
-		scripts: int = __ArchiverLS(f"{PATH}/.adellian/{mr_header['Options'][0]['Scripts']['Data']}/");
+		scripts: int = __archiverLS(f"{PATH}/.adellian/{mr_header['Options'][0]['Scripts']['Data']}/");
 		Log.ok(f"{scripts} files");
 
 
 
 		Log.stateless(f"{LogPrefix} Cooking Roll...");
-		for f in mr_header["Data"][0]: archive = archive | __ArchiverLS(f"{PATH}/{f}", f"./{f}"); # Folders
+		for f in mr_header["Data"][0]: archive = archive | __archiverLS(f"{PATH}/{f}", f"./{f}"); # Folders
 		archive += len(mr_header["Data"][1]); # Files
 		Log.ok(f"{archive} files");
 		del PATH;
